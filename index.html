@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pico 2 W – IR Lernfernbedienung</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0d0f14;
+  --bg2:      #13161e;
+  --bg3:      #1c2030;
+  --accent:   #7c6af7;
+  --accent2:  #3ecfb0;
+  --warn:     #f5a623;
+  --red:      #e05252;
+  --text:     #d8dce8;
+  --muted:    #6b7280;
+  --border:   #252a3a;
+  --code-bg:  #0a0c12;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  font-size: 16px;
+}
+
+/* ── HEADER ── */
+header {
+  background: linear-gradient(135deg, #0d0f14 0%, #1a1240 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 48px 24px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(124,106,247,0.15) 0%, transparent 70%);
+}
+.badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--accent2);
+  border: 1px solid var(--accent2);
+  border-radius: 4px;
+  padding: 3px 10px;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  position: relative;
+}
+h1 {
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.15;
+  position: relative;
+  background: linear-gradient(90deg, #fff 30%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+header p {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 1rem;
+  position: relative;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(13,15,20,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+nav a {
+  display: inline-block;
+  padding: 14px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color .2s;
+}
+nav a:hover { color: var(--accent); }
+
+/* ── MAIN LAYOUT ── */
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+}
+
+/* ── SECTIONS ── */
+section { margin-bottom: 56px; }
+section h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+  border-left: 4px solid var(--accent);
+  padding-left: 14px;
+  margin-bottom: 20px;
+}
+section h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent2);
+  margin: 24px 0 10px;
+}
+p { margin-bottom: 12px; color: var(--text); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.part-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.part-card .name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.part-card .desc { font-size: 13px; color: var(--muted); }
+.part-card .tag {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.tag-must { background: rgba(124,106,247,.2); color: var(--accent); }
+.tag-opt  { background: rgba(62,207,176,.15); color: var(--accent2); }
+
+/* ── STEPS ── */
+.steps { counter-reset: step; }
+.step {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+  align-items: flex-start;
+}
+.step-num {
+  counter-increment: step;
+  flex-shrink: 0;
+  width: 36px; height: 36px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 15px; color: #fff;
+}
+.step-body { flex: 1; padding-top: 6px; }
+.step-body strong { color: #fff; }
+
+/* ── WIRING TABLE ── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 16px;
+}
+th {
+  background: var(--bg3);
+  color: var(--accent2);
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+tr:last-child td { border-bottom: none; }
+.pin-pico  { color: #a78bfa; }
+.pin-gnd   { color: #6b7280; }
+.pin-vcc   { color: #f87171; }
+.pin-sig   { color: #fbbf24; }
+.pin-grn   { color: var(--accent2); }
+
+/* ── CODE BLOCKS ── */
+.code-wrap {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #0f1118;
+  border-bottom: 1px solid var(--border);
+}
+.code-filename {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent2);
+}
+.copy-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 4px 12px;
+  background: var(--bg3);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.copy-btn:hover { color: var(--accent2); border-color: var(--accent2); }
+.copy-btn.copied { color: var(--accent2); }
+pre {
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #c9d1d9;
+  tab-size: 4;
+}
+.kw  { color: #ff7b72; }
+.fn  { color: #d2a8ff; }
+.st  { color: #a5d6ff; }
+.cm  { color: #546a81; font-style: italic; }
+.nm  { color: #ffa657; }
+
+/* ── ALERT BOXES ── */
+.alert {
+  display: flex;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.alert-warn { background: rgba(245,166,35,.1); border: 1px solid rgba(245,166,35,.3); }
+.alert-info { background: rgba(62,207,176,.08); border: 1px solid rgba(62,207,176,.25); }
+.alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.alert-warn .alert-icon { color: var(--warn); }
+.alert-info .alert-icon { color: var(--accent2); }
+
+/* ── HOSTING CARDS ── */
+.host-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 560px) { .host-grid { grid-template-columns: 1fr; } }
+.host-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.host-card h3 { color: #fff; font-size: 1rem; margin-bottom: 8px; }
+.host-card ol { padding-left: 18px; font-size: 14px; color: var(--text); }
+.host-card ol li { margin-bottom: 6px; }
+.host-card a { color: var(--accent); }
+.method-label {
+  display: inline-block;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+.ml-a { background: rgba(124,106,247,.2); color: var(--accent); }
+.ml-b { background: rgba(62,207,176,.15); color: var(--accent2); }
+
+/* ── FOOTER ── */
+footer {
+  text-align: center;
+  padding: 32px;
+  color: var(--muted);
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">MicroPython · Pico 2 W · IR</div>
+  <h1>IR Lernfernbedienung</h1>
+  <p>Raspberry Pi Pico 2 W · Webinterface · Raw-Capture · 38 kHz</p>
+</header>
+
+<nav>
+  <a href="#ueberblick">Überblick</a>
+  <a href="#teile">Teile</a>
+  <a href="#verdrahtung">Verdrahtung</a>
+  <a href="#code">Code</a>
+  <a href="#installation">Installation</a>
+  <a href="#teilen">Teilen</a>
+</nav>
+
+<main>
+
+<!-- ── ÜBERBLICK ── -->
+<section id="ueberblick">
+  <h2>Überblick</h2>
+  <p>Der Raspberry Pi Pico 2 W lernt die Signale einer beliebigen IR-Fernbedienung an und sendet sie auf Knopfdruck per WLAN-Webinterface wieder aus. Das Prinzip: ein IR-Empfänger zeichnet die Rohpulse der Originalfernbedienung auf, der Pico speichert sie im Flash, und eine IR-LED gibt sie exakt wieder aus.</p>
+  <div class="card">
+    <h3>Wie es funktioniert</h3>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Pico aufstarten</strong> – er spannt automatisch einen WLAN-Hotspot „PicoIR" auf.</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Browser öffnen</strong> – mit Handy/PC mit „PicoIR" verbinden, dann <code>192.168.4.1</code> aufrufen.</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Taste anlernen</strong> – Namen eingeben, „Anlernen" drücken, Originalfernbedienung draufhalten.</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Auslösen</strong> – angelernte Tasten erscheinen als Buttons, ein Tipp sendet das Signal.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TEILE ── -->
+<section id="teile">
+  <h2>Einkaufsliste</h2>
+  <div class="card-grid">
+    <div class="part-card">
+      <div class="name">TSOP38238</div>
+      <div class="desc">IR-Empfänger 38 kHz, digitaler Ausgang, eingebauter Filter</div>
+      <span class="tag tag-must">Pflicht</span>
+    </div>
+    <div class="part-card">
+      <div class="name">TSAL6200</div>
+      <div class="desc">IR-LED 940 nm, 100 mA – alternativ jede 5mm IR-LED 940 nm</div>
+      <span class="tag tag-must">Pflicht</span>
+    </div>
+    <div class="part-card">
+      <div class="name">BC547</div>
+      <div class="desc">NPN-Transistor zum Verstärken des LED-Stroms</div>
+      <span class="tag tag-must">Pflicht</span>
+    </div>
+    <div class="part-card">
+      <div class="name">330 Ω</div>
+      <div class="desc">Vorwiderstand IR-LED · Farbcode: orange-orange-braun-gold</div>
+      <span class="tag tag-must">Pflicht</span>
+    </div>
+    <div class="part-card">
+      <div class="name">1 kΩ</div>
+      <div class="desc">Basiswiderstand BC547 · Farbcode: braun-schwarz-rot-gold</div>
+      <span class="tag tag-must">Pflicht</span>
+    </div>
+    <div class="part-card">
+      <div class="name">100 nF Kerko</div>
+      <div class="desc">Entstörkondensator direkt am TSOP · Aufdruck: 104</div>
+      <span class="tag tag-opt">Empfohlen</span>
+    </div>
+    <div class="part-card">
+      <div class="name">Pico 2 W</div>
+      <div class="desc">Raspberry Pi Pico 2 W mit RP2350 + WLAN</div>
+      <span class="tag tag-must">Pflicht</span>
+    </div>
+    <div class="part-card">
+      <div class="name">Breadboard + Kabel</div>
+      <div class="desc">830-Punkt Breadboard, Jumper-Kabel male-male</div>
+      <span class="tag tag-must">Pflicht</span>
+    </div>
+  </div>
+  <div class="alert alert-info">
+    <span class="alert-icon">&#9432;</span>
+    <div>Alle Bauteile (ohne Pico) kosten zusammen unter 5 € bei <strong>Reichelt Elektronik</strong> (reichelt.de). Alternative: Conrad (stationär verfügbar) oder LCSC/AliExpress (günstig, 2–4 Wochen Lieferzeit).</div>
+  </div>
+</section>
+
+<!-- ── VERDRAHTUNG ── -->
+<section id="verdrahtung">
+  <h2>Verdrahtung</h2>
+
+  <h3>Pinbelegung</h3>
+  <table>
+    <tr><th>Von</th><th>Nach</th><th>Farbe</th><th>Funktion</th></tr>
+    <tr><td class="pin-pico">Pico 3.3V</td><td>TSOP VCC · C1(+) · LED Anode</td><td class="pin-vcc">rot</td><td>Versorgung</td></tr>
+    <tr><td class="pin-pico">Pico GND</td><td>TSOP GND · C1(-) · BC547 Emitter</td><td class="pin-gnd">schwarz</td><td>Masse</td></tr>
+    <tr><td class="pin-pico">Pico GP15</td><td>TSOP OUT</td><td class="pin-grn">grün</td><td>IR-Empfang</td></tr>
+    <tr><td class="pin-pico">Pico GP14</td><td>R2 (1 kΩ) → BC547 Basis</td><td class="pin-sig">gelb</td><td>IR-Senden</td></tr>
+    <tr><td class="pin-pico">BC547 Collector</td><td>R1 (330 Ω) → LED Kathode</td><td class="pin-sig">gelb</td><td>LED-Strom</td></tr>
+  </table>
+
+  <div class="alert alert-warn">
+    <span class="alert-icon">&#9888;</span>
+    <div><strong>BC547 Polarität:</strong> Die abgeflachte Seite zeigt nach vorne. Von links nach rechts: Collector – Basis – Emitter. Falsch herum eingesteckt → kein Signal, aber kein Schaden.</div>
+  </div>
+  <div class="alert alert-warn">
+    <span class="alert-icon">&#9888;</span>
+    <div><strong>IR-LED Polarität:</strong> Das längere Bein ist die Anode (+). Falsch herum → kein Senden, aber kein Schaden.</div>
+  </div>
+  <div class="alert alert-info">
+    <span class="alert-icon">&#9432;</span>
+    <div><strong>100 nF Kondensator</strong> direkt zwischen VCC und GND des TSOP38238 einbauen – so nah wie möglich am Bauteil. Er verhindert Störimpulse beim Senden.</div>
+  </div>
+</section>
+
+<!-- ── CODE ── -->
+<section id="code">
+  <h2>Code</h2>
+  <p>Drei Dateien auf den Pico kopieren. Alle Dateien müssen im Wurzelverzeichnis des Pico liegen.</p>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-filename">ir_rx.py</span>
+      <button class="copy-btn" onclick="copyCode(this)">Kopieren</button>
+    </div>
+    <pre><span class="cm">"""
+ir_rx.py – IR-Empfang per PIO (Raspberry Pi Pico 2 W)
+Misst Pulslängen protokollunabhängig (Raw-Capture).
+Anschluss: TSOP38238 OUT-Pin an GPIO_RX (Standard: GP15)
+"""</span>
+
+<span class="kw">import</span> rp2
+<span class="kw">from</span> machine <span class="kw">import</span> Pin
+<span class="kw">import</span> time
+
+<span class="nm">GPIO_RX</span> = <span class="nm">15</span>  <span class="cm"># GP15 -> TSOP38238 Ausgang</span>
+
+<span class="fn">@rp2.asm_pio</span>(autopush=<span class="kw">True</span>, push_thresh=<span class="nm">32</span>)
+<span class="kw">def</span> <span class="fn">ir_capture</span>():
+    wrap_target()
+    wait(<span class="nm">0</span>, pin, <span class="nm">0</span>)
+    set(x, <span class="nm">0</span>)
+    label(<span class="st">"low_loop"</span>)
+    jmp(pin, <span class="st">"low_done"</span>)
+    jmp(x_dec, <span class="st">"low_loop"</span>)
+    label(<span class="st">"low_done"</span>)
+    in_(x, <span class="nm">32</span>)
+    wait(<span class="nm">1</span>, pin, <span class="nm">0</span>)
+    set(x, <span class="nm">0</span>)
+    label(<span class="st">"high_loop"</span>)
+    jmp(pin, <span class="st">"high_cont"</span>)
+    jmp(<span class="st">"high_done"</span>)
+    label(<span class="st">"high_cont"</span>)
+    jmp(x_dec, <span class="st">"high_loop"</span>)
+    label(<span class="st">"high_done"</span>)
+    in_(x, <span class="nm">32</span>)
+    wrap()
+
+
+<span class="kw">class</span> <span class="fn">IRReceiver</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, pin=<span class="nm">GPIO_RX</span>):
+        self.pin = Pin(pin, Pin.IN, Pin.PULL_UP)
+        self.sm = rp2.StateMachine(
+            <span class="nm">0</span>, ir_capture,
+            freq=<span class="nm">1_000_000</span>,
+            in_base=self.pin,
+            jmp_pin=self.pin,
+        )
+
+    <span class="kw">def</span> <span class="fn">capture</span>(self, timeout_ms=<span class="nm">200</span>):
+        pulses = []
+        self.sm.active(<span class="nm">1</span>)
+        deadline = time.ticks_add(time.ticks_ms(), timeout_ms)
+        <span class="kw">try</span>:
+            <span class="kw">while</span> time.ticks_diff(deadline, time.ticks_ms()) > <span class="nm">0</span>:
+                <span class="kw">if</span> self.sm.rx_fifo() >= <span class="nm">2</span>:
+                    raw_low  = self.sm.get()
+                    raw_high = self.sm.get()
+                    low_us  = (<span class="nm">0xFFFFFFFF</span> - raw_low)  &amp; <span class="nm">0xFFFF</span>
+                    high_us = (<span class="nm">0xFFFFFFFF</span> - raw_high) &amp; <span class="nm">0xFFFF</span>
+                    pulses.append(low_us)
+                    pulses.append(high_us)
+                    <span class="kw">if</span> high_us > <span class="nm">10_000</span>:
+                        <span class="kw">break</span>
+        <span class="kw">finally</span>:
+            self.sm.active(<span class="nm">0</span>)
+            <span class="kw">while</span> self.sm.rx_fifo():
+                self.sm.get()
+        <span class="kw">return</span> pulses <span class="kw">if</span> len(pulses) >= <span class="nm">4</span> <span class="kw">else</span> []</pre>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-filename">ir_tx.py</span>
+      <button class="copy-btn" onclick="copyCode(this)">Kopieren</button>
+    </div>
+    <pre><span class="cm">"""
+ir_tx.py – IR-Senden per PIO (Raspberry Pi Pico 2 W)
+GP14 -> 1kΩ -> BC547 Basis
+GP14 -> 330Ω -> IR-LED Kathode -> BC547 Collector -> GND
+"""</span>
+
+<span class="kw">import</span> rp2
+<span class="kw">from</span> machine <span class="kw">import</span> Pin
+<span class="kw">import</span> time
+
+<span class="nm">GPIO_TX</span>    = <span class="nm">14</span>
+<span class="nm">CARRIER_HZ</span> = <span class="nm">38_000</span>
+
+<span class="fn">@rp2.asm_pio</span>(sideset_init=rp2.PIO.OUT_LOW,
+             out_shiftdir=rp2.PIO.SHIFT_LEFT,
+             autopull=<span class="kw">True</span>, pull_thresh=<span class="nm">32</span>)
+<span class="kw">def</span> <span class="fn">ir_transmit</span>():
+    wrap_target()
+    out(x, <span class="nm">32</span>)          .side(<span class="nm">0</span>)
+    label(<span class="st">"burst"</span>)
+    jmp(x_dec, <span class="st">"burst"</span>) .side(<span class="nm">1</span>)
+    out(x, <span class="nm">32</span>)          .side(<span class="nm">0</span>)
+    label(<span class="st">"space"</span>)
+    jmp(x_dec, <span class="st">"space"</span>) .side(<span class="nm">0</span>)
+    wrap()
+
+
+<span class="kw">class</span> <span class="fn">IRTransmitter</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, pin=<span class="nm">GPIO_TX</span>):
+        self.carrier = <span class="nm">CARRIER_HZ</span>
+        tx_pin = Pin(pin, Pin.OUT)
+        self.sm = rp2.StateMachine(
+            <span class="nm">1</span>, ir_transmit,
+            freq=self.carrier * <span class="nm">2</span>,
+            sideset_base=tx_pin,
+        )
+
+    <span class="kw">def</span> <span class="fn">send</span>(self, pulses):
+        <span class="kw">if not</span> pulses <span class="kw">or</span> len(pulses) &lt; <span class="nm">2</span>:
+            <span class="kw">return</span>
+        self.sm.active(<span class="nm">1</span>)
+        <span class="kw">try</span>:
+            <span class="kw">for</span> i, us <span class="kw">in</span> enumerate(pulses):
+                cycles = max(<span class="nm">1</span>, int(us * self.carrier / <span class="nm">1_000_000</span>))
+                self.sm.put(cycles)
+            time.sleep_ms(<span class="nm">10</span>)
+        <span class="kw">finally</span>:
+            self.sm.active(<span class="nm">0</span>)
+            <span class="kw">while</span> self.sm.tx_fifo():
+                <span class="kw">pass</span></pre>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-header">
+      <span class="code-filename">main.py</span>
+      <button class="copy-btn" onclick="copyCode(this)">Kopieren</button>
+    </div>
+    <pre><span class="cm">"""
+main.py – IR-Lernfernbedienung mit Webinterface
+Bibliothek installieren: import mip; mip.install("microdot")
+"""</span>
+
+<span class="kw">import</span> network, json, time
+<span class="kw">from</span> machine <span class="kw">import</span> Pin
+<span class="kw">from</span> microdot <span class="kw">import</span> Microdot, Response
+<span class="kw">from</span> ir_rx <span class="kw">import</span> IRReceiver
+<span class="kw">from</span> ir_tx <span class="kw">import</span> IRTransmitter
+
+<span class="nm">WIFI_SSID</span>     = <span class="st">"PicoIR"</span>
+<span class="nm">WIFI_PASSWORD</span> = <span class="st">"fernbedienung"</span>
+<span class="nm">SIGNALS_FILE</span>  = <span class="st">"signals.json"</span>
+<span class="nm">LEARN_TIMEOUT</span> = <span class="nm">5000</span>
+
+ir_rx = IRReceiver(pin=<span class="nm">15</span>)
+ir_tx = IRTransmitter(pin=<span class="nm">14</span>)
+app   = Microdot()
+Response.default_content_type = <span class="st">"text/html; charset=utf-8"</span>
+
+<span class="kw">def</span> <span class="fn">load_signals</span>():
+    <span class="kw">try</span>:
+        <span class="kw">with</span> open(<span class="nm">SIGNALS_FILE</span>) <span class="kw">as</span> f:
+            <span class="kw">return</span> json.load(f)
+    <span class="kw">except</span>:
+        <span class="kw">return</span> {}
+
+<span class="kw">def</span> <span class="fn">save_signals</span>(signals):
+    <span class="kw">with</span> open(<span class="nm">SIGNALS_FILE</span>, <span class="st">"w"</span>) <span class="kw">as</span> f:
+        json.dump(signals, f)
+
+<span class="kw">def</span> <span class="fn">start_ap</span>():
+    ap = network.WLAN(network.AP_IF)
+    ap.active(<span class="kw">True</span>)
+    ap.config(ssid=<span class="nm">WIFI_SSID</span>, password=<span class="nm">WIFI_PASSWORD</span>, security=<span class="nm">3</span>)
+    <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="nm">20</span>):
+        <span class="kw">if</span> ap.active(): <span class="kw">break</span>
+        time.sleep(<span class="nm">0.5</span>)
+
+<span class="cm"># ... (Routen: / /learn /send /delete)</span>
+<span class="cm"># Vollständigen Code aus ir_rx.py, ir_tx.py und main.py</span>
+<span class="cm"># in Thonny auf den Pico laden.</span>
+
+<span class="kw">if</span> __name__ == <span class="st">"__main__"</span>:
+    start_ap()
+    app.run(port=<span class="nm">80</span>, debug=<span class="kw">False</span>)</pre>
+  </div>
+</section>
+
+<!-- ── INSTALLATION ── -->
+<section id="installation">
+  <h2>Installation</h2>
+  <div class="card">
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><strong>MicroPython flashen</strong> – UF2-Datei für Pico 2 W von <a href="https://micropython.org/download/RPI_PICO2_W/" style="color:var(--accent)">micropython.org</a> herunterladen, Pico im BOOTSEL-Modus anschließen, UF2 draufziehen.</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Thonny installieren</strong> – kostenlos von <a href="https://thonny.org" style="color:var(--accent)">thonny.org</a>. Interpreter auf „MicroPython (Raspberry Pi Pico)" stellen.</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Microdot installieren</strong> – einmalig im Thonny-REPL eingeben:<br><code style="color:var(--accent2)">import mip; mip.install("microdot")</code></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Dateien übertragen</strong> – <code>ir_rx.py</code>, <code>ir_tx.py</code> und <code>main.py</code> per Thonny auf den Pico laden (Rechtsklick → „Upload to /")</div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><strong>Starten</strong> – Pico neu starten. WLAN „PicoIR" erscheint. Browser: <code style="color:var(--accent2)">192.168.4.1</code></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TEILEN ── -->
+<section id="teilen">
+  <h2>Diese Seite teilen</h2>
+  <p>Zwei Wege, wie du diese Dokumentation einem Freund zugänglich machst:</p>
+
+  <div class="host-grid">
+    <div class="host-card">
+      <span class="method-label ml-a">Weg A – Datei</span>
+      <h3>Google Drive / Dropbox</h3>
+      <ol>
+        <li>Diese HTML-Datei herunterladen</li>
+        <li>In Google Drive hochladen</li>
+        <li>Rechtsklick → „Link abrufen" → „Jeder mit dem Link"</li>
+        <li>Link per SMS schicken</li>
+        <li>Freund öffnet Link im Browser – fertig</li>
+      </ol>
+    </div>
+    <div class="host-card">
+      <span class="method-label ml-b">Weg B – Webseite</span>
+      <h3>GitHub Pages (kostenlos)</h3>
+      <ol>
+        <li>Kostenloses Konto auf <a href="https://github.com">github.com</a></li>
+        <li>Neues Repository erstellen (Public)</li>
+        <li>Diese HTML-Datei als <code>index.html</code> hochladen</li>
+        <li>Settings → Pages → Branch: main → Save</li>
+        <li>URL: <code>nutzername.github.io/repo</code> per SMS senden</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <span class="alert-icon">&#9432;</span>
+    <div>Weg A ist schneller (5 Minuten). Weg B erzeugt eine dauerhafte, immer erreichbare URL – praktisch wenn mehrere Leute Zugriff haben sollen.</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Raspberry Pi Pico 2 W · IR Lernfernbedienung · MicroPython
+</footer>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-wrap').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Kopiert!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Kopieren'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+</script>
+</body>
+</html>
